@@ -1,4 +1,4 @@
-# bliss-and-bless
+# Bliss & Bless
 
 ## Docker
 
