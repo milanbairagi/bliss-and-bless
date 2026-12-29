@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useState, useEffect, useCallback } from "react";
 import { useBag, type BagItem } from "@/components/common/BagProvider";
 import OrderConfirmation, {
@@ -15,7 +16,17 @@ import {
   type OrderFieldErrors,
 } from "@/services/orderServices";
 
-type CheckoutFieldKey = "email" | "first_name" | "last_name" | "address" | "city" | "phone";
+const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
+  ssr: false,
+});
+
+type CheckoutFieldKey =
+  | "email"
+  | "first_name"
+  | "last_name"
+  | "address"
+  | "city"
+  | "phone";
 
 const fields: Array<{
   id: string;
@@ -155,8 +166,7 @@ export default function CheckoutPage() {
       if (error instanceof OrderRequestError) {
         setFieldErrors(error.fieldErrors);
         const nonFieldErrors =
-          error.fieldErrors.detail ??
-          error.fieldErrors.non_field_errors;
+          error.fieldErrors.detail ?? error.fieldErrors.non_field_errors;
         setOrderError(nonFieldErrors?.join(" ") ?? "");
       } else {
         setOrderError(
@@ -177,6 +187,18 @@ export default function CheckoutPage() {
     total,
     clearBag,
   ]);
+
+  const handleLocationConfirm = useCallback(
+    (location: { address: string; lat: number; lng: number }) => {
+      setCustomerDetails((prev) => ({
+        ...prev,
+        address: location.address,
+        latitude: location.lat,
+        longitude: location.lng,
+      }));
+    },
+    [],
+  );
 
   if (confirmation) {
     return <OrderConfirmation snapshot={confirmation} />;
@@ -221,12 +243,7 @@ export default function CheckoutPage() {
                   Contact and shipping
                 </h2>
                 <div className="mb-6 overflow-hidden rounded-2xl">
-                  <iframe
-                    className="h-60 w-full border-0"
-                    title="Map showing the delivery area"
-                    src="https://www.google.com/maps?q=Kathmandu%2C%20Nepal&output=embed"
-                    loading="lazy"
-                  />
+                  <LocationPicker onConfirm={handleLocationConfirm} />
                 </div>
                 <p className="mb-4 mt-0 text-[15px] text-muted">
                   Map preview only. Enter your complete delivery address below.
@@ -243,9 +260,7 @@ export default function CheckoutPage() {
                       </span>
                       <input
                         className={`px-4 min-h-12 w-full rounded-[14px] border-2 bg-white text-base text-ink outline-none focus:ring-2 focus:ring-brand ${
-                          fieldErrors[field.key]
-                            ? "border-red"
-                            : "border-ink"
+                          fieldErrors[field.key] ? "border-red" : "border-ink"
                         }`}
                         id={field.id}
                         placeholder={field.placeholder}
@@ -256,7 +271,9 @@ export default function CheckoutPage() {
                         value={customerDetails[field.key]}
                         aria-invalid={Boolean(fieldErrors[field.key])}
                         aria-describedby={
-                          fieldErrors[field.key] ? `${field.id}-error` : undefined
+                          fieldErrors[field.key]
+                            ? `${field.id}-error`
+                            : undefined
                         }
                         onChange={(e) => {
                           setCustomerDetails((prev) => ({
