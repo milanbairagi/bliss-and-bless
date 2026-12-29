@@ -120,6 +120,7 @@ function LocateButton({ onPick }: PickProps) {
         }}
         onClick={locate}
         disabled={isLocating}
+        className="min-h-11 rounded-full border border-ink/20 bg-white px-4 font-bold text-ink shadow-md transition hover:bg-cream disabled:cursor-not-allowed disabled:opacity-70"
         style={{ position: "absolute", top: 10, right: 10, zIndex: 1000 }}
       >
         {isLocating ? "Finding location..." : "Use my location"}
@@ -170,7 +171,12 @@ export default function LocationPicker({ onConfirm }: LocationPickerProps) {
         <LocateButton onPick={setPosition} />
         {position && <CircleMarker center={position} radius={10} />}
       </MapContainer>
-      <button type="button" disabled={!position} onClick={confirm}>
+      <button
+        type="button"
+        disabled={!position}
+        onClick={confirm}
+        className="mt-4 min-h-13 w-full rounded-full bg-ink font-bold text-cream transition hover:bg-ink/90 disabled:cursor-not-allowed disabled:bg-ink/50 disabled:text-cream/70"
+      >
         Confirm location
       </button>
     </>
