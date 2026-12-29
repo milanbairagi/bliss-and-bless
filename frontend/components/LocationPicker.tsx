@@ -104,7 +104,9 @@ function LocateButton({ onPick }: PickProps) {
             );
             break;
           default:
-            setLocationError("Couldn't get your location. Tap the map instead.");
+            setLocationError(
+              "Couldn't get your location. Tap the map instead.",
+            );
         }
       },
       { enableHighAccuracy: false, timeout: 20000, maximumAge: 60000 },
