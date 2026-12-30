@@ -57,18 +57,23 @@ function LocateButton({ onPick }: PickProps) {
   const [locationError, setLocationError] = useState("");
   const [isLocating, setIsLocating] = useState(false);
 
+  const handleSetLocationError = (message: string) => {
+    setLocationError(message);
+    setTimeout(() => setLocationError(""), 5000);
+  };
+
   const locate = () => {
     setLocationError("");
 
     if (!window.isSecureContext) {
-      setLocationError(
+      handleSetLocationError(
         "Location access requires HTTPS. Open this page over a secure connection or tap the map instead.",
       );
       return;
     }
 
     if (!navigator.geolocation) {
-      setLocationError(
+      handleSetLocationError(
         "Location access isn't supported by this browser. Tap the map instead.",
       );
       return;
@@ -89,22 +94,22 @@ function LocateButton({ onPick }: PickProps) {
         setIsLocating(false);
         switch (error.code) {
           case 1:
-            setLocationError(
+            handleSetLocationError(
               "Location access was denied. Allow it in your browser settings, then try again.",
             );
             break;
           case 2:
-            setLocationError(
+            handleSetLocationError(
               "Your device couldn't determine your location. Check its location services and try again.",
             );
             break;
           case 3:
-            setLocationError(
+            handleSetLocationError(
               "Location request timed out. Check your location services and try again.",
             );
             break;
           default:
-            setLocationError(
+            handleSetLocationError(
               "Couldn't get your location. Tap the map instead.",
             );
         }
@@ -132,7 +137,7 @@ function LocateButton({ onPick }: PickProps) {
           role="alert"
           style={{
             position: "absolute",
-            top: 45,
+            top: 50,
             right: 10,
             zIndex: 1000,
             maxWidth: 280,
