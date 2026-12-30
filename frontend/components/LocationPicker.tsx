@@ -28,8 +28,12 @@ interface NominatimReverseResponse {
 const cache = new Map<string, string>();
 let lastCall = 0;
 
+function roundToSixDecimals(num: number): number {
+  return Math.round(num * 1e6) / 1e6;
+}
+
 async function getAddress({ lat, lng }: LatLngLiteral): Promise<string> {
-  const key = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+  const key = `${roundToSixDecimals(lat).toFixed(6)},${roundToSixDecimals(lng).toFixed(6)}`;
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
 
@@ -57,18 +61,23 @@ function LocateButton({ onPick }: PickProps) {
   const [locationError, setLocationError] = useState("");
   const [isLocating, setIsLocating] = useState(false);
 
+  const handleSetLocationError = (message: string) => {
+    setLocationError(message);
+    setTimeout(() => setLocationError(""), 5000);
+  };
+
   const locate = () => {
     setLocationError("");
 
     if (!window.isSecureContext) {
-      setLocationError(
+      handleSetLocationError(
         "Location access requires HTTPS. Open this page over a secure connection or tap the map instead.",
       );
       return;
     }
 
     if (!navigator.geolocation) {
-      setLocationError(
+      handleSetLocationError(
         "Location access isn't supported by this browser. Tap the map instead.",
       );
       return;
@@ -78,8 +87,8 @@ function LocateButton({ onPick }: PickProps) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const position: LatLngLiteral = {
-          lat: coords.latitude,
-          lng: coords.longitude,
+          lat: roundToSixDecimals(coords.latitude),
+          lng: roundToSixDecimals(coords.longitude),
         };
         setIsLocating(false);
         onPick(position);
@@ -89,22 +98,22 @@ function LocateButton({ onPick }: PickProps) {
         setIsLocating(false);
         switch (error.code) {
           case 1:
-            setLocationError(
+            handleSetLocationError(
               "Location access was denied. Allow it in your browser settings, then try again.",
             );
             break;
           case 2:
-            setLocationError(
+            handleSetLocationError(
               "Your device couldn't determine your location. Check its location services and try again.",
             );
             break;
           case 3:
-            setLocationError(
+            handleSetLocationError(
               "Location request timed out. Check your location services and try again.",
             );
             break;
           default:
-            setLocationError(
+            handleSetLocationError(
               "Couldn't get your location. Tap the map instead.",
             );
         }
@@ -132,7 +141,7 @@ function LocateButton({ onPick }: PickProps) {
           role="alert"
           style={{
             position: "absolute",
-            top: 45,
+            top: 50,
             right: 10,
             zIndex: 1000,
             maxWidth: 280,
@@ -155,7 +164,12 @@ export default function LocationPicker({ onConfirm }: LocationPickerProps) {
   const confirm = async () => {
     if (!position) return;
     const address = await getAddress(position).catch(() => "");
-    onConfirm({ lat: position.lat, lng: position.lng, address });
+    const location = {
+      lat: roundToSixDecimals(position.lat),
+      lng: roundToSixDecimals(position.lng),
+      address,
+    };
+    onConfirm(location);
   };
 
   return (
