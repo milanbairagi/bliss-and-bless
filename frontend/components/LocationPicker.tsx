@@ -28,8 +28,12 @@ interface NominatimReverseResponse {
 const cache = new Map<string, string>();
 let lastCall = 0;
 
+function roundToSixDecimals(num: number): number {
+  return Math.round(num * 1e6) / 1e6;
+}
+
 async function getAddress({ lat, lng }: LatLngLiteral): Promise<string> {
-  const key = `${lat.toFixed(5)},${lng.toFixed(5)}`;
+  const key = `${roundToSixDecimals(lat).toFixed(6)},${roundToSixDecimals(lng).toFixed(6)}`;
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
 
@@ -83,8 +87,8 @@ function LocateButton({ onPick }: PickProps) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const position: LatLngLiteral = {
-          lat: coords.latitude,
-          lng: coords.longitude,
+          lat: roundToSixDecimals(coords.latitude),
+          lng: roundToSixDecimals(coords.longitude),
         };
         setIsLocating(false);
         onPick(position);
@@ -160,7 +164,12 @@ export default function LocationPicker({ onConfirm }: LocationPickerProps) {
   const confirm = async () => {
     if (!position) return;
     const address = await getAddress(position).catch(() => "");
-    onConfirm({ lat: position.lat, lng: position.lng, address });
+    const location = {
+      lat: roundToSixDecimals(position.lat),
+      lng: roundToSixDecimals(position.lng),
+      address,
+    };
+    onConfirm(location);
   };
 
   return (
